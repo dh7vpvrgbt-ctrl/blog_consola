@@ -1,42 +1,19 @@
 # Archivo: main.py
-# Preentrega 5: Blog por consola organizado en modulos y paquetes.
-# Este archivo solo COORDINA: importa datos y funciones del paquete blog
-# y llama a cada una segun la opcion elegida en el menu.
+# Preentrega 6: Blog por consola con POO y persistencia JSON.
+# Este archivo solo COORDINA: carga los posts desde posts.json, crea el objeto Blog,
+# muestra el menu y llama a la funcion de cada opcion.
 # Se ejecuta desde la carpeta raiz del proyecto con: python main.py
 
-from blog.datos import posts
-from blog.menu import mostrar_menu, pedir_texto
-from blog.operaciones import (
-    listar_posts,
-    buscar_por_titulo,
-    filtrar_por_tag,
-    mostrar_resultados,
-    validar_todos,
-)
-
-
-def ejecutar_busqueda(lista):
-    """Opcion 2: pide un termino (no vacio), busca y muestra los resultados."""
-    termino = pedir_texto("Buscar por titulo: ")
-    if termino == "":
-        print("La busqueda no puede estar vacia.")
-        return
-    print(f"Resultados para '{termino}':")
-    mostrar_resultados(buscar_por_titulo(lista, termino), "No se encontraron posts con ese titulo.")
-
-
-def ejecutar_filtro(lista):
-    """Opcion 3: pide un tag (no vacio), filtra y muestra los resultados."""
-    tag = pedir_texto("Filtrar por tag: ")
-    if tag == "":
-        print("El tag no puede estar vacio.")
-        return
-    print(f"Posts con el tag '{tag}':")
-    mostrar_resultados(filtrar_por_tag(lista, tag), "No hay posts con ese tag.")
+from blog.datos import cargar_posts, guardar_posts
+from blog.menu import mostrar_menu, OPCION_SALIR
+from blog.modelos import Blog
+from blog.operaciones import ver_posts, buscar_posts, filtrar_posts, crear_post, validar_posts
 
 
 def main():
-    """Bucle principal del programa: muestra el menu hasta que el usuario elige Salir."""
+    """Carga los datos, crea el Blog y muestra el menu hasta que el usuario elige Salir."""
+    blog = Blog(cargar_posts())  # lista de objetos Post -> instancia de Blog
+
     while True:
         opcion = mostrar_menu()
 
@@ -44,19 +21,27 @@ def main():
             # El usuario escribio texto: ya se aviso en mostrar_menu(), se vuelve al menu.
             continue
         elif opcion == 1:
-            listar_posts(posts)
+            ver_posts(blog)
         elif opcion == 2:
-            ejecutar_busqueda(posts)
+            buscar_posts(blog)
         elif opcion == 3:
-            ejecutar_filtro(posts)
+            filtrar_posts(blog)
         elif opcion == 4:
-            validar_todos(posts)
+            crear_post(blog)
         elif opcion == 5:
+            validar_posts(blog)
+        elif opcion == 6:
+            guardar_posts(blog)
+        elif opcion == OPCION_SALIR:
             print("Gracias por usar el sistema del blog. ¡Hasta luego!")
             break  # corta el bucle y termina el programa
         else:
-            print("Opcion invalida, elegi un numero entre 1 y 5.")
+            print(f"Opcion invalida, elegi un numero entre 1 y {OPCION_SALIR}.")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        # Ctrl+C o fin de la entrada: se sale sin mostrar un error largo.
+        print("\nPrograma interrumpido. Los cambios sin guardar se perdieron.")
