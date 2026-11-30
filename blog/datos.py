@@ -1,71 +1,78 @@
 # Archivo: blog/datos.py
-# Estructuras de datos base del blog (vienen de las preentregas anteriores).
-# Este modulo NO importa nada de los otros modulos: solo guarda datos.
+# Persistencia: carga y guardado de los posts en el archivo posts.json.
+# - cargar_posts(): lee el JSON (lista de diccionarios) y lo convierte en objetos Post.
+# - guardar_posts(): convierte los objetos del Blog a diccionarios y los escribe en el JSON.
+# Si algo sale mal, se muestra un mensaje claro y el programa sigue funcionando.
 
-# Diccionario con el perfil del autor.
-perfil_autor = {
-    "nombre": "Jeronimo",
-    "bio": "Crack idolo bestia titan",
-    "especialidad": "Estudiante",
-    "redes_sociales": ["@crackdecrack", "@titan2"]
-}
+import json
+import os
 
-# Tupla con los estados posibles de un post (datos fijos, no cambian).
-estados_post = ("borrador", "publicado", "archivado")
+from blog.modelos import Post
 
-# Set con las etiquetas unicas del blog ("Python" repetido se guarda una vez).
-etiquetas_blog = {
-    "Python", "IA", "Medicina",
-    "Diccionarios", "Principiantes", "Automatizacion",
-    "Python"
-}
+# Ruta de posts.json: en la carpeta raiz del proyecto (la carpeta padre de blog/).
+# Asi el archivo se encuentra aunque el programa se ejecute desde otra carpeta.
+CARPETA_PROYECTO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RUTA_POSTS = os.path.join(CARPETA_PROYECTO, "posts.json")
 
-# Claves que todo post debe tener como minimo.
-claves_obligatorias = ("id", "titulo", "contenido", "autor", "tags", "estado")
 
-# Lista de posts: cada post es un diccionario.
-# La clave "autor" reutiliza el diccionario perfil_autor (no es un texto).
-# Los posts 4 y 5 tienen datos incorrectos A PROPOSITO, para probar la validacion.
-posts = [
-    {
-        "id": 1,
-        "titulo": "Mis primeros pasos con Python en la Diplomatura en IA",
-        "contenido": "Cuento como instale Python y escribi mis primeros scripts.",
-        "autor": perfil_autor,
-        "tags": ["Python", "Principiantes"],
-        "estado": "publicado"
-    },
-    {
-        "id": 2,
-        "titulo": "Como se usa la inteligencia artificial en medicina",
-        "contenido": "Un repaso de usos de la IA en salud y de sus limites.",
-        "autor": perfil_autor,
-        "tags": ["IA", "Medicina"],
-        "estado": "borrador"
-    },
-    {
-        "id": 3,
-        "titulo": "Organizando datos clinicos ficticios con diccionarios",
-        "contenido": "Ejemplo de como guardar datos inventados de pacientes en diccionarios.",
-        "autor": perfil_autor,
-        "tags": ["Python", "Diccionarios", "Medicina"],
-        "estado": "archivado"
-    },
-    {
-        # Incorrecto: falta la clave "contenido" y "tags" es un texto (no una lista).
-        "id": 4,
-        "titulo": "Automatizando tareas aburridas con Python",
-        "autor": perfil_autor,
-        "tags": "Python, Automatizacion",
-        "estado": "borrador"
-    },
-    {
-        # Incorrecto: titulo vacio, un tag que no es texto y estado que no esta en estados_post.
-        "id": 5,
-        "titulo": "   ",
-        "contenido": "Post de prueba con titulo vacio.",
-        "autor": perfil_autor,
-        "tags": ["IA", 2026],
-        "estado": "pendiente"
-    }
-]
+def cargar_posts(ruta=RUTA_POSTS):
+    """Lee el archivo JSON y RETORNA una lista de objetos Post.
+    Si el archivo no existe, esta vacio o es invalido, avisa y RETORNA una lista vacia."""
+    try:
+        with open(ruta, "r", encoding="utf-8") as archivo:
+            contenido = archivo.read()
+    except FileNotFoundError:
+        print(f"Aviso: no existe el archivo {os.path.basename(ruta)}. Se empieza con un blog vacio.")
+        print("Se va a crear al guardar (opcion 6).")
+        return []
+    except OSError as error:
+        print(f"Error: no se pudo leer {os.path.basename(ruta)} ({error}). Se empieza con un blog vacio.")
+        return []
+
+    if contenido.strip() == "":
+        print(f"Aviso: el archivo {os.path.basename(ruta)} esta vacio. Se empieza con un blog vacio.")
+        return []
+
+    try:
+        datos = json.loads(contenido)  # texto JSON -> lista de diccionarios
+    except json.JSONDecodeError as error:
+        print(f"Error: {os.path.basename(ruta)} no tiene un JSON valido (linea {error.lineno}).")
+        print("Se empieza con un blog vacio. Ojo: si guardas, el archivo se reemplaza.")
+        return []
+
+    if not isinstance(datos, list):
+        print(f"Error: {os.path.basename(ruta)} deberia tener una lista de posts. Se empieza con un blog vacio.")
+        return []
+
+    # Cada diccionario se convierte en un objeto Post. Los incompletos se saltean con aviso.
+    posts = []
+    for numero, datos_post in enumerate(datos, start=1):
+        try:
+            posts.append(Post.desde_diccionario(datos_post))
+        except ValueError as error:
+            print(f"Aviso: el post {numero} del archivo no se cargo: {error}.")
+    print(f"Se cargaron {len(posts)} post(s) desde {os.path.basename(ruta)}.")
+    return posts
+
+
+def guardar_posts(blog, ruta=RUTA_POSTS):
+    """Convierte los posts del blog a diccionarios y los guarda en el archivo JSON.
+    RETORNA True si se guardo bien, False si hubo un error."""
+    try:
+        lista = blog.a_lista_de_diccionarios()  # objetos -> diccionarios
+        # Primero se arma el texto JSON completo: si algo no se puede convertir,
+        # el error salta ACA, antes de abrir (y vaciar) el archivo.
+        texto = json.dumps(lista, ensure_ascii=False, indent=4)
+    except TypeError as error:
+        print(f"Error: no se pudo convertir los posts a JSON ({error}). No se guardo nada.")
+        return False
+
+    try:
+        with open(ruta, "w", encoding="utf-8") as archivo:
+            archivo.write(texto + "\n")
+    except OSError as error:
+        print(f"Error: no se pudo escribir {os.path.basename(ruta)} ({error}).")
+        return False
+
+    print(f"Se guardaron {len(lista)} post(s) en {os.path.basename(ruta)}.")
+    return True
