@@ -1,0 +1,95 @@
+[
+    {
+        "id": 1,
+        "titulo": "Mis primeros pasos con Python en la Diplomatura en IA",
+        "contenido": "Cuento como instale Python y escribi mis primeros scripts.",
+        "autor": {
+            "nombre": "Jeronimo",
+            "bio": "Crack idolo bestia titan",
+            "especialidad": "Estudiante",
+            "redes_sociales": [
+                "@crackdecrack",
+                "@titan2"
+            ]
+        },
+        "tags": [
+            "Python",
+            "Principiantes"
+        ],
+        "estado": "publicado"
+    },
+    {
+        "id": 2,
+        "titulo": "Como se usa la inteligencia artificial en medicina",
+        "contenido": "Un repaso de usos de la IA en salud y de sus limites.",
+        "autor": {
+            "nombre": "Jeronimo",
+            "bio": "Crack idolo bestia titan",
+            "especialidad": "Estudiante",
+            "redes_sociales": [
+                "@crackdecrack",
+                "@titan2"
+            ]
+        },
+        "tags": [
+            "IA",
+            "Medicina"
+        ],
+        "estado": "borrador"
+    },
+    {
+        "id": 3,
+        "titulo": "Organizando datos clinicos ficticios con diccionarios",
+        "contenido": "Ejemplo de como guardar datos inventados de pacientes en diccionarios.",
+        "autor": {
+            "nombre": "Jeronimo",
+            "bio": "Crack idolo bestia titan",
+            "especialidad": "Estudiante",
+            "redes_sociales": [
+                "@crackdecrack",
+                "@titan2"
+            ]
+        },
+        "tags": [
+            "Python",
+            "Diccionarios",
+            "Medicina"
+        ],
+        "estado": "archivado"
+    },
+    {
+        "id": 4,
+        "titulo": "Automatizando tareas aburridas con Python",
+        "contenido": "Scripts para renombrar archivos y ordenar carpetas.",
+        "autor": {
+            "nombre": "Jeronimo",
+            "bio": "Crack idolo bestia titan",
+            "especialidad": "Estudiante",
+            "redes_sociales": [
+                "@crackdecrack",
+                "@titan2"
+            ]
+        },
+        "tags": "Python, Automatizacion",
+        "estado": "borrador"
+    },
+    {
+        "id": 5,
+        "titulo": "   ",
+        "contenido": "Post de prueba con titulo vacio.",
+        "autor": {
+            "nombre": "Jeronimo",
+            "bio": "Crack idolo bestia titan",
+            "especialidad": "Estudiante",
+            "redes_sociales": [
+                "@crackdecrack",
+                "@titan2"
+            ]
+        },
+        "tags": [
+            "IA",
+            2026
+        ],
+        "estado": "pendiente"
+    }
+]
